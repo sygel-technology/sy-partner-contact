@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Ángel Rivas <angel.rivas@sygel.es>
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record model="ir.ui.view" id="view_partner_form_industry">
+        <field name="name">Partner form with industry display name</field>
+        <field name="model">res.partner</field>
+        <field
+            name="inherit_id"
+            ref="partner_industry_secondary.view_partner_form_industry"
+        />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//page[@name='sales_purchases']//field[@name='industry_id']"
+                position="attributes"
+            >
+                <attribute name="context">
+                    {'show_industry_full_name': True}
+                </attribute>
+            </xpath>
+            <xpath
+                expr="//page[@name='sales_purchases']//field[@name='industry_id']"
+                position="after"
+            >
+                <field
+                    name="industry_category_name"
+                    invisible="not is_company and not show_partner_industry_for_person"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
