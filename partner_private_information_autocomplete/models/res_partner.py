@@ -103,8 +103,8 @@ class ResPartner(models.Model):
                 record.private_state_id = record.private_zip_id.city_id.state_id
 
     @api.model
-    def _address_fields(self):
-        """Add to the list of address fields the new ZIP one, but also the city that is
-        not added by `base_address_extended`.
+    def _private_address_fields(self):
+        """Add to the list of private address fields the new ZIP one, but also the city
+        that is not added by `base_address_extended`.
         """
-        return super()._address_fields() + ["private_zip_id", "private_city_id"]
+        return super()._private_address_fields() + ["private_zip_id", "private_city_id"]
