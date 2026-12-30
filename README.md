@@ -42,8 +42,8 @@ addon | version | maintainers | summary
 [partner_industrial_estate_hide_pdf_fields](partner_industrial_estate_hide_pdf_fields/) | 18.0.1.0.0 |  | Hide the partner industrial estate fields from PDFs
 [partner_invoicing_frequency](partner_invoicing_frequency/) | 18.0.1.0.0 |  | Select a invoicing frequency in partners
 [partner_personal_vat](partner_personal_vat/) | 18.0.1.0.0 |  | Add a personal tax ID number to individual contacts
-[partner_private_information](partner_private_information/) | 18.0.1.0.0 |  | Add private information tab in partners.
-[partner_private_information_autocomplete](partner_private_information_autocomplete/) | 18.0.1.0.0 |  | Autocomplete private information tab in partners.
+[partner_private_information](partner_private_information/) | 18.0.2.0.0 |  | Add private information tab in partners.
+[partner_private_information_autocomplete](partner_private_information_autocomplete/) | 18.0.2.0.0 |  | Autocomplete private information tab in partners.
 [sy_partner_guild](sy_partner_guild/) | 18.0.1.0.0 |  | Manage guilds on partners
 [sy_partner_industry_display_name](sy_partner_industry_display_name/) | 18.0.1.0.0 |  | Display the full name and category of the main industry
 
