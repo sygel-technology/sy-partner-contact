@@ -5,6 +5,15 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+PRIVATE_ADDRESS_FIELDS = (
+    "private_street",
+    "private_street2",
+    "private_city",
+    "private_state_id",
+    "private_zip",
+    "private_country_id",
+)
+
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
@@ -68,17 +77,21 @@ class ResPartner(models.Model):
     )
 
     @api.model
-    def _address_fields(self):
-        res = super()._address_fields()
-        res += [
-            "private_street",
-            "private_street2",
-            "private_city",
-            "private_state_id",
-            "private_zip",
-            "private_country_id",
-        ]
-        return res
+    def _private_address_fields(self):
+        """Returns the list of private address fields."""
+        return list(PRIVATE_ADDRESS_FIELDS)
+
+    @api.model
+    def _private_formatting_address_fields(self):
+        """Returns the list of private address fields usable to format addresses."""
+        return self._private_address_fields()
+
+    def update_private_address(self, vals):
+        addr_vals = {
+            key: vals[key] for key in self._private_address_fields() if key in vals
+        }
+        if addr_vals:
+            return super().write(addr_vals)
 
     @api.constrains("private_phone", "private_mobile", "private_email")
     def _check_internal_contact_info_format(self):

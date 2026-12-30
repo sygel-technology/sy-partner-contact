@@ -1,5 +1,6 @@
 from odoo.exceptions import AccessError, ValidationError
-from odoo.tests.common import Form, TransactionCase, new_test_user
+from odoo.tests import Form
+from odoo.tests.common import TransactionCase, new_test_user
 
 
 class TestPartnerPrivateInformation(TransactionCase):
@@ -12,11 +13,11 @@ class TestPartnerPrivateInformation(TransactionCase):
             login="user_private_info",
             groups="base.group_user,base.group_partner_manager,partner_private_information.group_partner_private_info",
         )
-
         cls.user_public = new_test_user(
-            cls.env, login="user_public_info", groups="base.group_user"
+            cls.env,
+            login="user_public_info",
+            groups="base.group_user,base.group_partner_manager",
         )
-
         cls.partner = cls.env["res.partner"].create(
             {
                 "name": "Test Partner",
@@ -83,3 +84,64 @@ class TestPartnerPrivateInformation(TransactionCase):
         with Form(partner) as form:
             form.private_mobile = "+34600100200"
         self.assertTrue(partner.private_mobile.startswith("+"))
+
+    def test_update_public_address_without_private_permissions(self):
+        partner = self.partner.with_user(self.user_public)
+        with Form(partner) as form:
+            form.street = "Test Street"
+            form.zip = "36201"
+            form.city = "Vigo"
+        self.assertEqual(partner.street, "Test Street")
+        self.assertEqual(partner.zip, "36201")
+        self.assertEqual(partner.city, "Vigo")
+        self.assertIn("Test Street", partner.contact_address)
+
+    def test_update_public_address_with_private_permissions(self):
+        partner = self.partner.with_user(self.user_private)
+        partner.private_street = "Private Street"
+        with Form(partner) as form:
+            form.street = "Public Street"
+        self.assertEqual(partner.street, "Public Street")
+        self.assertEqual(partner.private_street, "Private Street")
+        self.assertIn("Public Street", partner.contact_address)
+        self.assertNotIn("Private Street", partner.contact_address)
+
+    def test_private_address_fields(self):
+        private_fields = self.partner._private_address_fields()
+        address_fields = self.partner._address_fields()
+        formatting_fields = self.partner._formatting_address_fields()
+        self.assertIn("private_street", private_fields)
+        self.assertIn("street", address_fields)
+        self.assertIn("street", formatting_fields)
+        self.assertFalse(set(private_fields) & set(address_fields))
+        self.assertFalse(set(private_fields) & set(formatting_fields))
+
+    def test_update_private_address_with_permissions(self):
+        partner = self.partner.with_user(self.user_private)
+        partner.street = "Public Street"
+        partner.update_private_address(
+            {
+                "private_street": "Private Street",
+                "private_zip": "36201",
+                "private_city": "Vigo",
+                "street": "Another Public Street",
+            }
+        )
+        self.assertEqual(partner.private_street, "Private Street")
+        self.assertEqual(partner.private_zip, "36201")
+        self.assertEqual(partner.private_city, "Vigo")
+        self.assertEqual(partner.street, "Public Street")
+
+    def test_update_private_address_without_permissions(self):
+        partner = self.partner.with_user(self.user_public)
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            partner.update_private_address(
+                {
+                    "private_street": "Private Street",
+                }
+            )
+
+    def test_private_address_hidden_from_unauthorized_user(self):
+        partner = self.partner.with_user(self.user_public)
+        with self.assertRaises(AccessError):
+            _ = partner.private_street
